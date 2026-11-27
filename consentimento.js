@@ -1,6 +1,8 @@
 // Aviso de cookies (LGPD) + Modo de Consentimento do Google (v2).
-// Nada do Google é carregado antes de "Aceitar". Depois do "Aceitar" entra o Google Tag Manager (GTM-NLCLCT67, 27/11/2026),
-// que tem a tag do Google Ads AW-18588382445 e a conversão "Clique no WhatsApp do site" (clique em link wa.me).
+// O Google Tag Manager (GTM-NLCLCT67) carrega em toda visita, mas com o consentimento NEGADO por padrão:
+// sem "Aceitar", o Google só recebe sinais sem cookie (modo de consentimento avançado) e o pixel da Meta fica em "revoke".
+// No GTM: tag do Google Ads AW-18588382445, conversão "Clique no WhatsApp do site" e pixel da Meta 1131140696215163
+// (PageView + Contact no clique em link wa.me). Mudança de 27/11/2026, pedido do Liniker para a tag e o pixel aparecerem.
 (function () {
   var GTM = "GTM-NLCLCT67";  // contêiner da Império no Tag Manager
   var TAG = "";             // gtag direto (fica vazio: o Google Ads vem pelo GTM)
@@ -22,27 +24,36 @@
     document.cookie = CHAVE + "=" + v + ";path=/;max-age=15552000;SameSite=Lax";
   }
 
-  var carregado = false;
-  function ligar() {
+  // a escolha já feita vai para window.__impConsent ANTES do GTM carregar (a tag do pixel lê esse valor)
+  var escolhaInicial = ler();
+  window.__impConsent = escolhaInicial === "aceito" ? "aceito" : "negado";
+  if (escolhaInicial === "aceito") {
     gtag("consent", "update", { ad_storage: "granted", ad_user_data: "granted", ad_personalization: "granted", analytics_storage: "granted" });
+  }
+  if (GTM) {
+    dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+    var g = document.createElement("script");
+    g.async = true; g.src = "https://www.googletagmanager.com/gtm.js?id=" + GTM;
+    document.head.appendChild(g);
+  }
+  if (TAG) {
+    var s = document.createElement("script");
+    s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + TAG;
+    document.head.appendChild(s);
+    gtag("js", new Date()); gtag("config", TAG);
+  }
+
+  function ligar() {
+    window.__impConsent = "aceito";
+    gtag("consent", "update", { ad_storage: "granted", ad_user_data: "granted", ad_personalization: "granted", analytics_storage: "granted" });
+    if (window.fbq) window.fbq("consent", "grant");
+    dataLayer.push({ event: "cookies_aceitos" });
     try { window.dispatchEvent(new Event("cookies-aceitos")); } catch (e) {}
-    if (carregado) return;
-    carregado = true;
-    if (GTM) {
-      dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
-      var g = document.createElement("script");
-      g.async = true; g.src = "https://www.googletagmanager.com/gtm.js?id=" + GTM;
-      document.head.appendChild(g);
-    }
-    if (TAG) {
-      var s = document.createElement("script");
-      s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + TAG;
-      document.head.appendChild(s);
-      gtag("js", new Date()); gtag("config", TAG);
-    }
   }
   function desligar() {
+    window.__impConsent = "negado";
     gtag("consent", "update", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied" });
+    if (window.fbq) window.fbq("consent", "revoke");
   }
 
   var aviso = null;
