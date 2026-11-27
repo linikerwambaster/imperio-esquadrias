@@ -1,7 +1,9 @@
 // Aviso de cookies (LGPD) + Modo de Consentimento do Google (v2).
-// Nada do Google é carregado antes de "Aceitar". Quando o Google Ads/GA4 for configurado, basta preencher TAG.
+// Nada do Google é carregado antes de "Aceitar". Depois do "Aceitar" entra o Google Tag Manager (GTM-NLCLCT67, 27/11/2026),
+// que tem a tag do Google Ads AW-18588382445 e a conversão "Clique no WhatsApp do site" (clique em link wa.me).
 (function () {
-  var TAG = "";             // ex.: "AW-123456789" ou "G-XXXXXXX" (fica vazio até a conta do Google Ads existir)
+  var GTM = "GTM-NLCLCT67";  // contêiner da Império no Tag Manager
+  var TAG = "";             // gtag direto (fica vazio: o Google Ads vem pelo GTM)
   var CHAVE = "imp-cookies"; // "aceito" ou "recusado"
   var BASE = ((document.currentScript && document.currentScript.src) || "").replace(/consentimento\.js.*$/, "");
 
@@ -24,12 +26,20 @@
   function ligar() {
     gtag("consent", "update", { ad_storage: "granted", ad_user_data: "granted", ad_personalization: "granted", analytics_storage: "granted" });
     try { window.dispatchEvent(new Event("cookies-aceitos")); } catch (e) {}
-    if (!TAG || carregado) return;
+    if (carregado) return;
     carregado = true;
-    var s = document.createElement("script");
-    s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + TAG;
-    document.head.appendChild(s);
-    gtag("js", new Date()); gtag("config", TAG);
+    if (GTM) {
+      dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+      var g = document.createElement("script");
+      g.async = true; g.src = "https://www.googletagmanager.com/gtm.js?id=" + GTM;
+      document.head.appendChild(g);
+    }
+    if (TAG) {
+      var s = document.createElement("script");
+      s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + TAG;
+      document.head.appendChild(s);
+      gtag("js", new Date()); gtag("config", TAG);
+    }
   }
   function desligar() {
     gtag("consent", "update", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied" });
